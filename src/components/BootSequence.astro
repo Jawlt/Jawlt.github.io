@@ -1,0 +1,84 @@
+<div id="boot" aria-hidden="true" hidden>
+    <pre id="boot-log"></pre>
+    <p class="boot-skip">[ press any key or tap to skip ]</p>
+</div>
+
+<script is:inline>
+    (function () {
+        var lines = [
+            "[  OK  ] Starting jwalant-portfolio.service",
+            "[  OK  ] Mounted /projects",
+            "[  OK  ] Mounted /labs (portswigger)",
+            "[  OK  ] Loaded firewall rules: opnsense",
+            "[  OK  ] Started wazuh-agent.service",
+            "[ WARN ] coffee level low",
+            "[  OK  ] Reached target hire-me.target",
+            "Dropping to shell...",
+        ];
+        var boot = document.getElementById("boot");
+        var log = document.getElementById("boot-log");
+        var seen = false;
+        try {
+            seen = sessionStorage.getItem("bootSeen") === "1";
+        } catch (e) {}
+        var reduce = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+        ).matches;
+        if (!boot || !log || seen || reduce) return;
+
+        boot.hidden = false;
+        var i = 0,
+            done = false;
+        function finish() {
+            if (done) return;
+            done = true;
+            try {
+                sessionStorage.setItem("bootSeen", "1");
+            } catch (e) {}
+            window.removeEventListener("keydown", finish);
+            boot.classList.add("fade");
+            setTimeout(function () {
+                boot.remove();
+            }, 300);
+        }
+        window.addEventListener("keydown", finish);
+        boot.addEventListener("click", finish);
+        (function tick() {
+            if (done) return;
+            if (i < lines.length) {
+                log.textContent += lines[i++] + "\n";
+                setTimeout(tick, 180);
+            } else {
+                setTimeout(finish, 450);
+            }
+        })();
+    })();
+</script>
+
+<style>
+    #boot {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: var(--bg);
+        padding: 2rem;
+        cursor: pointer;
+        transition: opacity 0.3s;
+    }
+    #boot.fade {
+        opacity: 0;
+    }
+    #boot-log {
+        background: none;
+        border: 0;
+        color: var(--green);
+        margin: 0;
+        padding: 0;
+        white-space: pre-wrap;
+    }
+    .boot-skip {
+        color: var(--muted);
+        position: absolute;
+        bottom: 1.5rem;
+    }
+</style>

@@ -1,16 +1,36 @@
 ---
+import Base from "../layouts/Base.astro";
+import Terminal from '../components/Terminal.astro';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Base>
+	<p class="prompt">$ whoami</p>
+	<h1>Jwalant Patel</h1>
+	<p>
+		Entry-level security analyst in the GTA. Master of Cybersecurity (TMU,
+		2026), BSc Computer Science (Western University 2025). I attack and
+		defend my own homelab and write up everything here.
+	</p>
+	<p class="prompt">$ cat focus.txt</p>
+	<ul>
+		<li>
+			Web application security: PortSwigger Web Security Academy, working
+			toward BSCP
+		</li>
+		<li>
+			Detection engineering: Wazuh + Sysmon in a segmented Proxmox lab
+		</li>
+		<li>CompTIA Security+ (exam January 2026)</li>
+	</ul>
+	<p class="prompt">$ ls</p>
+	<p>
+		<a href="/projects/">projects/</a> · <a href="/labs/">labs/</a> ·{" "}
+		<a href="/blog/">blog/</a> · <a href="/contact/">contact</a>
+	</p>
+</Base>
+
+<Terminal title="kali@attack: ~">
+	<span class="cmd">nmap -sV 10.10.20.15</span>
+PORT     STATE SERVICE VERSION
+3000/tcp open  http    Node.js (Juice Shop)
+</Terminal>

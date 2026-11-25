@@ -1,0 +1,154 @@
+:root {
+    --bg: #0a0d0f;
+    --panel: #11161a;
+    --line: #1f2a2e;
+    --fg: #c9d1d9;
+    --muted: #7d8790;
+    --green: #32CD32;
+    --orange: #ff9e3d;
+    --red: #ff5f1f;
+    --font: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sidebar: 240px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+}
+
+body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+a {
+    color: var(--green);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+h1,
+h2,
+h3 {
+    color: var(--orange);
+    line-height: 1.25;
+}
+
+h1::before {
+    content: "# ";
+    color: var(--muted);
+}
+
+h2::before {
+    content: "## ";
+    color: var(--muted);
+}
+
+code {
+    background: var(--panel);
+    padding: .1em .35em;
+    border-radius: 4px;
+}
+
+pre {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 1rem;
+    overflow: auto;
+    border-radius: 6px;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+.shell {
+    display: grid;
+    grid-template-columns: var(--sidebar) 1fr;
+    min-height: 100vh;
+}
+
+main {
+    padding: 2.5rem clamp(16px, 4vw, 3rem);
+    max-width: 1200px;
+    width: 100%;
+    margin-inline: auto;
+    box-sizing: border-box;
+}
+
+.prompt {
+    color: var(--green);
+    margin-bottom: 0;
+}
+
+.meta {
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.tag {
+    display: inline-block;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    padding: 0 .5em;
+    margin: 0 .3em .3em 0;
+    border-radius: 3px;
+    font-size: .8rem;
+}
+
+.cards {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: .75rem;
+}
+
+.card {
+    display: block;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: .8rem 1rem;
+}
+
+.card[hidden] {
+    display: none;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+    margin: 1rem 0;
+}
+
+.filters select {
+    background: var(--panel);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    font: inherit;
+    padding: .3rem .5rem;
+}
+
+@media (max-width: 760px) {
+    .shell {
+        grid-template-columns: 1fr;
+    }
+}
+
+article,
+.prose {
+    max-width: 80ch;
+}

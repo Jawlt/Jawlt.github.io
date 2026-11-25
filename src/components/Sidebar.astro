@@ -1,0 +1,79 @@
+---
+const links = [
+    ["/", "whoami"],
+    ["/projects/", "projects"],
+    ["/labs/", "labs"],
+    ["/blog/", "blog"],
+    ["/notes/", "notes"],
+    ["/certs/", "certs"],
+    ["/education/", "education"],
+    ["/contact/", "contact"],
+];
+const path = Astro.url.pathname;
+const isActive = (href: string) =>
+    href === "/" ? path === "/" : path.startsWith(href);
+---
+
+<aside class="sidebar">
+    <a class="brand" href="/">
+        jwalant@lab:~$
+    </a>
+    <details open>
+        <summary>$ menu</summary>
+        <nav>
+            {links.map(([href, label]) => (
+                <a href={href} class:list={[{ active: isActive(href) }]}>
+                    <span class="marker" aria-hidden="true">
+                        {isActive(href) ? ">> " : ""}
+                    </span>
+                    <span class="label">{label}</span>
+                </a>
+            ))}
+        </nav>
+    </details>
+</aside>
+
+<style>
+    .sidebar {
+        background: var(--panel);
+        border-right: 1px solid var(--line);
+        padding: 1.5rem 1.5rem;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+    }
+    .brand {
+        color: var(--green);
+        font-weight: 700;
+        display: block;
+        margin-bottom: 1.5rem;
+    }
+    nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+    nav a {
+        color: var(--fg);
+        white-space: pre;
+    }
+    nav a.active {
+        color: var(--orange);
+    }
+    summary {
+        display: none;
+    }
+    @media (max-width: 760px) {
+        .sidebar {
+            position: static;
+            height: auto;
+            border-right: 0;
+            border-bottom: 1px solid var(--line);
+        }
+        summary {
+            display: block;
+            cursor: pointer;
+            color: var(--orange);
+        }
+    }
+</style>

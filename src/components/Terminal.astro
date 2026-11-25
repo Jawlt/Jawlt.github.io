@@ -1,0 +1,37 @@
+---
+const { title = "bash", maxHeight = "420px" } = Astro.props;
+---
+
+<figure class="term">
+    <figcaption>
+        <span class="dots">● ● ●</span> {title}
+    </figcaption>
+    <div class="term-body" style={`max-height:${maxHeight}`}>
+        <slot />
+    </div>
+</figure>
+<style>
+    .term {
+        background: var(--panel);
+        border: 1px solid var(--green);
+        border-radius: 6px;
+        margin: 1.5rem 0;
+    }
+    figcaption {
+        padding: 0.4rem 0.8rem;
+        color: var(--orange);
+        border-bottom: 1px solid var(--line);
+    }
+    .term-body {
+        overflow: auto;
+        padding: 0.8rem 1rem;
+        white-space: pre;
+    }
+    .term-body :global(.cmd) {
+        color: var(--green);
+    }
+    .term-body :global(.cmd)::before {
+        content: "$ ";
+        color: var(--orange);
+    }
+</style>
