@@ -1,0 +1,39 @@
+---
+interface Filter { key: string; label: string; options: string[] }
+const { filters } = Astro.props as { filters: Filter[] };
+---
+<div class="filters" data-filter-box>
+  {filters.map((f) => (
+    <select data-key={f.key} aria-label={f.label}>
+      <option value="">{f.label}</option>
+      {f.options.map((o) => <option value={o}>{o}</option>)}
+    </select>
+  ))}
+  <span class="meta" data-count></span>
+</div>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-filter-box]');
+  if (box) {
+    const sels = Array.from(box.querySelectorAll<HTMLSelectElement>('select[data-key]'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('.card'));
+    const count = box.querySelector('[data-count]');
+    const params = new URLSearchParams(location.search);
+
+    const apply = () => {
+      let shown = 0;
+      const q = new URLSearchParams();
+      sels.forEach((s) => { if (s.value) q.set(s.dataset.key!, s.value); });
+      cards.forEach((c) => {
+        const ok = sels.every((s) => !s.value || (c.dataset[s.dataset.key!] ?? '').split(' ').includes(s.value));
+        c.hidden = !ok;
+        if (ok) shown++;
+      });
+      if (count) count.textContent = `${shown}/${cards.length} shown`;
+      history.replaceState(null, '', q.toString() ? `?${q}` : location.pathname);
+    };
+
+    sels.forEach((s) => { s.value = params.get(s.dataset.key!) ?? ''; s.addEventListener('change', apply); });
+    apply();
+  }
+</script>

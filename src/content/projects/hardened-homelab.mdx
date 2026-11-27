@@ -1,0 +1,30 @@
+---
+title: "Test File - Hardened Proxmox homelab "
+summary: "Segmented Proxmox lab: OPNsense firewall, isolated LAB and ATTACK networks, key-only SSH, TOTP, fail2ban, Tailscale and tested backups."
+status: in-progress
+difficulty: intermediate
+tags: [proxmox, opnsense, linux, hardening]
+date: 2026-11-20
+---
+import Terminal from '../../components/Terminal.astro';
+
+## Goal
+A home lab I can attack and defend without ever touching my family's network.
+
+## Design
+- OPNsense VM routes three networks: LAB `xx.xx.xx.x24`, ATTACK `xx.xx.xx.x/24`, and its WAN on the home network.
+- Lab bridges have no physical port, so lab traffic can't leak onto a real cable.
+
+## Hardening evidence
+<Terminal title="root@proxmox: ~" cmd="fail2ban-client status sshd" out={`Status for the jail: sshd
+|- Filter
+|  |- Total failed:     5
+|- Actions
+   |- Currently banned: 1`} />
+
+## What I learned
+- One change at a time, with a second SSH session open, avoids lockouts.
+
+## Next
+- [ ] Backup restore test
+- [ ] Network diagram

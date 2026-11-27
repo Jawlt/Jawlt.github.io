@@ -1,0 +1,30 @@
+---
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  cmd: string;               // the fake command shown above the title
+  description?: string;
+  meta?: string[];           // small grey line: date, level, status
+  tags?: string[];
+  tagBase?: string;          // e.g. '/blog/tags/' makes tags clickable
+  back?: { href: string; label: string };
+}
+const { title, cmd, description, meta = [], tags = [], tagBase, back } = Astro.props;
+---
+<Base title={title} description={description}>
+  <article>
+    {back && <a href={back.href}>{back.label}</a>}
+    <p class="prompt">$ {cmd}</p>
+    <h1>{title}</h1>
+    {meta.length > 0 && <p class="meta">{meta.join(' · ')}</p>}
+    {tags.length > 0 && (
+      <div>
+        {tags.map((t) => tagBase ? <a class="tag" href={`${tagBase}${t}/`}>{t}</a> : <span class="tag">{t}</span>)}
+      </div>
+    )}
+    <div data-pagefind-body>
+      <slot />
+    </div>
+  </article>
+</Base>

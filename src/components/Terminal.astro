@@ -1,15 +1,11 @@
 ---
-const { title = "bash", maxHeight = "420px" } = Astro.props;
+const { title = 'bash', maxHeight = '420px', cmd, out } = Astro.props;
 ---
-
 <figure class="term">
-    <figcaption>
-        <span class="dots">● ● ●</span> {title}
-    </figcaption>
-    <div class="term-body" style={`max-height:${maxHeight}`}>
-        <slot />
-    </div>
+  <figcaption><span class="dots">● ● ●</span> {title}</figcaption>
+  <div class="term-body" style={`max-height:${maxHeight}`}>{cmd && <span class="cmd">{cmd}</span>}{cmd && out && '\n'}{out}<slot /></div>
 </figure>
+
 <style>
     .term {
         background: var(--panel);

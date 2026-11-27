@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
+import Filters from "../../components/Filters.astro";
 
 const labs = (await getCollection("labs", ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
@@ -11,27 +12,21 @@ const topics = [...new Set(labs.map((l) => l.data.topic))].sort();
 <Base title="labs">
   <p class="prompt">$ ls labs/ | grep --filter</p>
   <h1>labs</h1>
-  <div class="filters">
-    <select id="f-topic" aria-label="Topic">
-      <option value="">all topics</option>
-      {topics.map((t) => (
-        <option value={t}>{t}</option>
-      ))}
-    </select>
-    <select id="f-difficulty" aria-label="Difficulty">
-      <option value="">all levels</option>
-      <option>apprentice</option>
-      <option>practitioner</option>
-      <option>expert</option>
-    </select>
-    <select id="f-status" aria-label="Status">
-      <option value="">any status</option>
-      <option>solved</option>
-      <option>in-progress</option>
-      <option>todo</option>
-    </select>
-    <span id="count" class="meta"></span>
-  </div>
+  <Filters
+    filters={[
+      { key: "topic", label: "all topics", options: topics },
+      {
+        key: "difficulty",
+        label: "all levels",
+        options: ["apprentice", "practitioner", "expert"],
+      },
+      {
+        key: "status",
+        label: "any status",
+        options: ["solved", "in-progress", "todo"],
+      },
+    ]}
+  />
   <ul class="cards">
     {labs.map((l) => (
       <li
@@ -52,36 +47,3 @@ const topics = [...new Set(labs.map((l) => l.data.topic))].sort();
     ))}
   </ul>
 </Base>
-
-<script>
-  const keys = ["topic", "difficulty", "status"] as const;
-  const params = new URLSearchParams(location.search);
-  const sels = keys.map(
-    (k) => document.getElementById(`f-${k}`) as HTMLSelectElement,
-  );
-  const cards = Array.from(document.querySelectorAll<HTMLElement>(".card"));
-  const count = document.getElementById("count");
-
-  function apply() {
-    let shown = 0;
-    const q = new URLSearchParams();
-    sels.forEach((s, i) => {
-      if (s.value) q.set(keys[i], s.value);
-    });
-    cards.forEach((c) => {
-      const ok = sels.every(
-        (s, i) => !s.value || c.dataset[keys[i]] === s.value,
-      );
-      c.hidden = !ok;
-      if (ok) shown++;
-    });
-    if (count) count.textContent = `${shown}/${cards.length} shown`;
-    history.replaceState(null, "", q.toString() ? `?${q}` : location.pathname);
-  }
-
-  sels.forEach((s, i) => {
-    s.value = params.get(keys[i]) ?? "";
-    s.addEventListener("change", apply);
-  });
-  apply();
-</script>

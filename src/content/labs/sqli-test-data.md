@@ -1,5 +1,5 @@
 ---
-title: "SQLi: test"
+title: "SQLi: test - Test File"
 platform: portswigger
 topic: sql-injection
 difficulty: apprentice

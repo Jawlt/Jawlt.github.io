@@ -1,5 +1,5 @@
 ---
-title: "SQLi: hidden"
+title: "SQLi: hidden - Test File"
 platform: portswigger
 topic: sql-injection
 difficulty: apprentice
