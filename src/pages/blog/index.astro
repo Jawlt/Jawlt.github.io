@@ -1,12 +1,14 @@
 ---
-import { getCollection } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import Filters from '../../components/Filters.astro';
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Filters from "../../components/Filters.astro";
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
 const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 ---
+
 <Base title="blog">
   <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
   <p class="prompt">$ ls -t blog/</p>
@@ -15,20 +17,33 @@ const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
   <div id="search"></div>
   <script is:inline src="/pagefind/pagefind-ui.js"></script>
   <script is:inline>
-    window.addEventListener('DOMContentLoaded', function () {
-      if (window.PagefindUI) new PagefindUI({ element: '#search', showSubResults: true, resetStyles: false });
+    window.addEventListener("DOMContentLoaded", function () {
+      if (window.PagefindUI)
+        new PagefindUI({
+          element: "#search",
+          showSubResults: true,
+          resetStyles: false,
+          translations: {
+            clear_search: "[ clear ]",
+            placeholder: "grep -ri ...",
+          },
+        });
     });
   </script>
 
-  <Filters filters={[{ key: 'tags', label: 'all tags', options: tags }]} />
+  <Filters filters={[{ key: "tags", label: "all tags", options: tags }]} />
   <ul class="cards">
     {posts.map((p) => (
-      <li class="card" data-tags={p.data.tags.join(' ')}>
+      <li class="card" data-tags={p.data.tags.join(" ")}>
         <a href={`/blog/${p.id}/`}>{p.data.title}</a>
         <p>{p.data.description}</p>
         <div>
-          <span class="meta">{p.data.date.toISOString().slice(0, 10)}</span>{' '}
-          {p.data.tags.map((t) => <a class="tag" href={`/blog/tags/${t}/`}>{t}</a>)}
+          <span class="meta">{p.data.date.toISOString().slice(0, 10)}</span>{" "}
+          {p.data.tags.map((t) => (
+            <a class="tag" href={`/blog/tags/${t}/`}>
+              {t}
+            </a>
+          ))}
         </div>
       </li>
     ))}

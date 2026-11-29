@@ -10,6 +10,7 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 <Post
+  index
   title={post.data.title}
   description={post.data.description}
   cmd={`less blog/${post.id}.md`}

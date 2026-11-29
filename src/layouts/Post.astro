@@ -9,8 +9,9 @@ interface Props {
   tags?: string[];
   tagBase?: string;          // e.g. '/blog/tags/' makes tags clickable
   back?: { href: string; label: string };
+  index?: boolean;            // if true, adds a link to the index page of the collection
 }
-const { title, cmd, description, meta = [], tags = [], tagBase, back } = Astro.props;
+const { title, cmd, description, meta = [], tags = [], tagBase, back, index = false } = Astro.props;
 ---
 <Base title={title} description={description}>
   <article>
@@ -23,7 +24,7 @@ const { title, cmd, description, meta = [], tags = [], tagBase, back } = Astro.p
         {tags.map((t) => tagBase ? <a class="tag" href={`${tagBase}${t}/`}>{t}</a> : <span class="tag">{t}</span>)}
       </div>
     )}
-    <div data-pagefind-body>
+    <div data-pagefind-body={index ? '' : undefined}>
       <slot />
     </div>
   </article>
