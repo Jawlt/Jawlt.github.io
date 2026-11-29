@@ -1,0 +1,16 @@
+---
+title: "Building a terminal-style portfolio with Astro"
+description: "How I set up jawlt.github.io: Astro, content collections with schema checks, and GitHub Actions deploys."
+tags: [astro, github-actions, portfolio]
+date: 2026-11-29
+---
+import Terminal from '../../components/Terminal.astro';
+
+## Why Astro
+Creating using Markdown files with front matter, checked using a schema, so a typo fails the build instead of the live site. Astro's content collections and schema validation make this easy.
+
+## Deploy pipeline
+<Terminal title="jwalant@wsl: ~/projects/Jawlt.github.io" cmd="gh run list --limit 1" out="completed  success  Add first blog post  Deploy to GitHub Pages  main  push" />
+
+## What broke
+Initially, Github is set top "Deploy from a branch", so GitHub ran Jekyll instead of my workflow. Switching the source to GitHub Actions fixed it.

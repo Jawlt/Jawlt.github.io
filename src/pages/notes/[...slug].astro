@@ -1,0 +1,21 @@
+---
+import { getCollection, render } from 'astro:content';
+import Post from '../../layouts/Post.astro';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('notes', ({ data }) => !data.draft);
+  return notes.map((note) => ({ params: { slug: note.id }, props: { note } }));
+}
+const { note } = Astro.props;
+const { Content } = await render(note);
+---
+<Post
+  title={note.data.title}
+  description={note.data.summary}
+  cmd={`cat notes/${note.id}.md`}
+  back={{ href: '/notes/', label: 'cd ../notes' }}
+  meta={[note.data.date.toISOString().slice(0, 10), note.data.category]}
+  tags={note.data.tags}
+>
+  <Content />
+</Post>

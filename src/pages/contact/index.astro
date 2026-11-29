@@ -1,7 +1,29 @@
 ---
 import Base from '../../layouts/Base.astro';
+
+const links = [
+  { key: 'email', label: '[email@domain.com]', href: 'mailto:[email@domain.com]' },
+  { key: 'linkedin', label: 'linkedin.com/in/jwalant-p', href: 'https://www.linkedin.com/in/jwalant-p/' },
+  { key: 'github', label: 'github.com/Jawlt', href: 'https://github.com/Jawlt' },
+  { key: 'resume', label: 'resume.pdf', href: '/will-add-soon.pdf' },
+];
 ---
-<Base title="$p">
-  <h1>$p</h1>
-  <p>Contact Information Coming soon.</p>
+<Base title="contact">
+  <p class="prompt">$ cat contact.txt</p>
+  <h1>contact</h1>
+  <p>Open to SOC analyst, security analyst, vulnerability management and IT support roles in the GTA or remote. Available immediately.</p>
+  <dl class="contact">
+    {links.map((l) => (
+      <>
+        <dt>{l.key}</dt>
+        <dd><a href={l.href}>{l.label}</a></dd>
+      </>
+    ))}
+  </dl>
 </Base>
+
+<style>
+  .contact { display: grid; grid-template-columns: 10ch 1fr; gap: .5rem 1rem; margin-top: 1.5rem; }
+  .contact dt { color: var(--muted); }
+  .contact dd { margin: 0; }
+</style>

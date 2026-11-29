@@ -1,7 +1,31 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+
+const notes = (await getCollection('notes', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const groups = [
+  { key: 'weekly-review', label: 'weekly reviews' },
+  { key: 'cheat-sheet', label: 'cheat sheets' },
+  { key: 'study', label: 'study notes' },
+].map((g) => ({ ...g, items: notes.filter((n) => n.data.category === g.key) }))
+ .filter((g) => g.items.length > 0);
 ---
-<Base title="$p">
-  <h1>$p</h1>
-  <p>Notes Coming soon.</p>
+<Base title="notes">
+  <p class="prompt">$ tree notes/</p>
+  <h1>notes</h1>
+  {groups.map((g) => (
+    <section>
+      <h2>{g.label}</h2>
+      <ul class="cards">
+        {g.items.map((n) => (
+          <li class="card">
+            <a href={`/notes/${n.id}/`}>{n.data.title}</a>
+            {n.data.summary && <p>{n.data.summary}</p>}
+            <span class="meta">{n.data.date.toISOString().slice(0, 10)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
 </Base>

@@ -1,7 +1,37 @@
 ---
 import Base from '../../layouts/Base.astro';
+
+const certs = [
+  {
+    name: 'CompTIA Security+',
+    status: 'scheduled',            // earned | scheduled | in-preparation
+    date: 'Exam Jan 2026',
+    detail: 'Security operations, threats and mitigations, architecture, program management.',
+    verify: '',                      // Credly badge link once earned
+  },
+  {
+    name: 'Burp Suite Certified Practitioner (BSCP)',
+    status: 'in-preparation',
+    date: 'Target April 2027',
+    detail: 'Working through every PortSwigger Web Security Academy topic and lab.',
+    verify: '',
+    link: { href: '/labs/', label: 'see progress in labs/' },
+  },
+];
+const colour: Record<string, string> = { earned: 'var(--green)', scheduled: 'var(--orange)', 'in-preparation': 'var(--muted)' };
 ---
-<Base title="$p">
-  <h1>$p</h1>
-  <p>Security+ with its exam date, BSCP in preparation. More info coming soon.</p>
+<Base title="certs">
+  <p class="prompt">$ ls /etc/ssl/certs/ | grep jwalant</p>
+  <h1>certs</h1>
+  <ul class="cards">
+    {certs.map((c) => (
+      <li class="card">
+        <strong>{c.name}</strong>
+        <p style={`color:${colour[c.status]}`}>[{c.status}] {c.date}</p>
+        <p>{c.detail}</p>
+        {c.verify && <a href={c.verify}>verify credential</a>}
+        {c.link && <a href={c.link.href}>{c.link.label}</a>}
+      </li>
+    ))}
+  </ul>
 </Base>

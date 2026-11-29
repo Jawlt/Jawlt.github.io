@@ -197,3 +197,42 @@ article,
 main {
     min-width: 0;
 }
+
+.pagefind-ui {
+    --pagefind-ui-scale: .85;
+    --pagefind-ui-primary: var(--green);
+    --pagefind-ui-text: var(--fg);
+    --pagefind-ui-background: var(--panel);
+    --pagefind-ui-border: var(--line);
+    --pagefind-ui-tag: var(--line);
+    --pagefind-ui-font: var(--font);
+    margin: 1rem 0 2rem;
+}
+
+/* text you type in the search box */
+.pagefind-ui .pagefind-ui__search-input {
+    color: var(--green);
+}
+
+/* the "Search" hint shown before typing */
+.pagefind-ui .pagefind-ui__search-input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+/* result titles */
+.pagefind-ui .pagefind-ui__result-link {
+    color: var(--orange);
+}
+
+/* the preview text under each result */
+.pagefind-ui .pagefind-ui__result-excerpt {
+    color: var(--fg);
+}
+
+/* the matched word highlighted in results */
+.pagefind-ui mark {
+    background: transparent;
+    color: var(--green);
+    font-weight: 700;
+}

@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
+  return tags.map((tag) => ({
+    params: { tag },
+    props: {
+      posts: posts
+        .filter((p) => p.data.tags.includes(tag))
+        .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()),
+    },
+  }));
+}
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+---
+<Base title={`#${tag}`}>
+  <a href="/blog/">cd ../blog</a>
+  <p class="prompt">$ grep -l "{tag}" blog/*</p>
+  <h1>#{tag}</h1>
+  <ul class="cards">
+    {posts.map((p) => (
+      <li class="card">
+        <a href={`/blog/${p.id}/`}>{p.data.title}</a>
+        <p>{p.data.description}</p>
+        <span class="meta">{p.data.date.toISOString().slice(0, 10)}</span>
+      </li>
+    ))}
+  </ul>
+</Base>
