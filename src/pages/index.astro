@@ -1,6 +1,16 @@
 ---
+import { getCollection } from "astro:content";
+const newest = (items) =>
+	items
+		.filter((i) => !i.data.draft)
+		.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+		.slice(0, 3);
+const labs = newest(await getCollection("labs"));
+const posts = newest(await getCollection("blog"));
+const projects = newest(await getCollection("projects"));
+
 import Base from "../layouts/Base.astro";
-import Terminal from '../components/Terminal.astro';
+import Terminal from "../components/Terminal.astro";
 ---
 
 <Base>
@@ -22,15 +32,46 @@ import Terminal from '../components/Terminal.astro';
 		</li>
 		<li>CompTIA Security+ (exam January 2026)</li>
 	</ul>
+
+	<p class="prompt">$ ls -t projects/ | head -3</p>
+	<ul class="cards">
+		{projects.map((p) => (
+			<li class="card">
+				<a href={`/projects/${p.id}/`}>{p.data.title}</a>
+				<p>{p.data.summary}</p>
+			</li>
+		))}
+	</ul>
+
+	<p class="prompt">$ ls -t labs/ | head -3</p>
+	<ul class="cards">
+		{labs.map((l) => (
+			<li class="card">
+				<a href={`/labs/${l.id}/`}>{l.data.title}</a>
+				<p>
+					{l.data.difficulty} · {l.data.status}
+				</p>
+			</li>
+		))}
+	</ul>
+
+	<p class="prompt">$ ls -t blog/ | head -3</p>
+	<ul class="cards">
+		{posts.map((p) => (
+			<li class="card">
+				<a href={`/blog/${p.id}/`}>{p.data.title}</a>
+				<p>{p.data.description}</p>
+			</li>
+		))}
+	</ul>
+
 	<p class="prompt">$ ls</p>
 	<p>
 		<a href="/projects/">projects/</a> · <a href="/labs/">labs/</a> ·{" "}
 		<a href="/blog/">blog/</a> · <a href="/contact/">contact</a>
 	</p>
 </Base>
-
 <Terminal title="kali@attack: ~">
-	<span class="cmd">nmap -sV 10.10.20.15</span>
-PORT     STATE SERVICE VERSION
-3000/tcp open  http    Node.js (Juice Shop)
+	<span class="cmd">nmap -sV 192.168.15.15</span>
+	PORT STATE SERVICE VERSION 5640/tcp open http Node.js (Jwalant's Site)
 </Terminal>
