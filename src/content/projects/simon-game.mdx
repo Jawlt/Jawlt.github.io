@@ -1,0 +1,35 @@
+---
+title: "Simon game (JavaScript)"
+date: 2024-08-10
+summary: "A small side project to learn JavaScript and jQuery: a browser remake of the Simon memory game with sounds, animations and levels."
+status: done
+difficulty: beginner
+tags: [javascript, jquery, html, css, web]
+repo: https://github.com/Jawlt/simon-game
+---
+ 
+**[Play it live →](https://jawlt.github.io/simon-game/)**
+ 
+## What it is
+A remake of the Simon memory game, built to learn JavaScript. Press any key to start. The game flashes a colour sequence, adds one colour per level, and repeat the sequence by clicking each color correctly. One wrong click ends the game.
+ 
+## How it works
+- The game keeps the sequence in an array and adds a random colour each level.
+
+- Each level replays the full sequence with `setTimeout`, one colour per second, with a unique sound and a flash.
+
+- Every click is checked against the sequence straight away. Getting the whole sequence correct starts the next level; a single mistake plays an error sound, flashes the screen red and resets the game.
+
+- It's built with plain HTML and CSS, and uses jQuery for events and animation.
+
+## What I learned
+- DOM events, and updating the page from JavaScript.
+- Timing with `setTimeout`, and why a loop of timers needs `let`, not `var`, so each timer keeps its own index.
+
+- Hosting a static site for free on GitHub Pages.
+ 
+## What I'd add
+- Starting with a tap, not just a key press, so it works on phones.
+
+- Blocking clicks while the sequence is playing.
+ 

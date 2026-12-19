@@ -1,0 +1,37 @@
+---
+title: "First-person dart tag (Unity 3D)"
+date: 2024-11-20
+summary: "A 3D first-person game of tag against an AI opponent: tag each other with darts, avoid being 'it', and post your score to an online leaderboard. Built in Unity with C# and NavMesh AI."
+status: done
+difficulty: intermediate
+tags: [csharp, unity, game-dev, game-ai]
+
+repo: https://github.com/Jawlt/first-person-dart-tag
+---
+ 
+## What it is
+A first-person game of tag in Unity, built for my game development course at Western. You and an AI opponent take turns being "it", and you tag each other by shooting darts. A random player starts as "it", the match lasts 3 minutes, and whoever spent less time as "it" wins. The winning score goes to an online leaderboard.
+ 
+## How it works
+- **Player:** a first-person controller with a dart gun. A Mixamo character supplies the idle, walk and run animations.
+
+- **AI opponent:** moves with Unity's **NavMesh**. When it's "it", it chases you and fires darts once you're in range. Otherwise it attempted to avoid you by moving to different points on the map. A "stuck" check picks a new path if the opponent stops moving.
+
+- **Game manager:** a singleton that runs the 3-minute timer, tracks how long each side has been "it", and decides the winner.
+
+- **UI:** a title screen, pause menu, timer, end-of-game message and leaderboard.
+ 
+Free Unity Asset Store packs supplied the map, models and effects, and each one is credited in the repo's README.
+ 
+## What I learned
+- Pathfinding with NavMesh, and building simple state-based AI (chase or avoid).
+
+- Handling edge cases like an AI opponent that gets stuck on walls.
+
+- Coordinating game state through a single manager instead of scattering it across scripts.
+ 
+## What I'd change
+- The leaderboard saves the winner as "Player" or "Enemy" instead of the player's name.
+
+- The game can only be restarted from the main menu after the leaderboard shows. A restart option on the pause menu would be easier.
+ 

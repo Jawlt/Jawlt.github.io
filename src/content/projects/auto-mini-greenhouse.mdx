@@ -1,0 +1,53 @@
+---
+title: "Automated mini greenhouse (Arduino)"
+date: 2022-03-18
+summary: "Engineering duo project (Winter 2022): a self-running greenhouse that keeps plants alive while you're away, with timed grow lights, temperature and humidity control, and automatic watering on an Arduino Uno."
+status: done
+difficulty: beginner
+tags: [arduino, embedded, iot, sensors, prototyping]
+repo: https://github.com/Jawlt/mini-greenhouse
+---
+
+![The finished prototype: acrylic enclosure on a wooden base, LED grow strip, fan, water reservoir and LCD showing the time and "LIGHTS OFF"](images/auto-mini-greenhouse/auto-mini-greenhouse.png)
+
+## Goal
+In my second year of engineering at Western (Winter 2022), my partner and I built a mini greenhouse that looks after plants on its own, so they stay healthy while you're away on a trip. I later switched to computer science to focus on cybersecurity, but this was my first hands-on hardware project.
+
+## How it works
+An Arduino Uno runs everything in one loop:
+
+- **Grow lights:** a 60-LED WS2812 strip turns on from 6:00 to 20:00, timed by a DS1302 real-time clock.
+
+- **Climate:** a DHT11 sensor reads temperature and humidity. A fan turns on above 25 °C or 70% humidity, and a heater turns on below 25 °C.
+
+- **Watering:** a water-level sensor checks the reservoir (the bottle on the left), and the pump waters the soil in short bursts.
+
+- **Display:** a 16×2 I2C LCD cycles between the time and light status, temperature and humidity, and water level.
+
+- The fan, heater and pump draw more current than the Arduino can supply, so they run through relays.
+
+## Simulate first, then build
+We prototyped each part in Tinkercad before touching real hardware: the clock and LCD, the temperature sensor driving a motor (standing in for the fan), and an ultrasonic sensor standing in for the water-level sensor.
+
+![Tinkercad simulation of the clock: Arduino, push buttons and LCD showing the time](images/auto-mini-greenhouse/auto-mini-greenhouse-1.png)
+
+![Tinkercad simulation of the temperature sensor driving a motor through a MOSFET](images/auto-mini-greenhouse/auto-mini-greenhouse-2.png)
+
+## What went wrong
+We also wanted a soil-moisture sensor, but plugging it in made the LCD and the rest of the circuit stop working, so we disabled it in the code. Rereading the code years later, I found the likely cause. The sensor was read on pin **A5**, and on an Arduino Uno, A5 is also **SCL**, the clock line of the I2C bus the LCD uses. Connecting the sensor put its output on the LCD's clock line, which breaks I2C communication. Moving the sensor to a free analog pin such as A1 should have fixed it. It's a good reminder to check what a pin is already doing before you use it.
+
+## What I'd change now
+- **Keep the main loop non-blocking.** The loop uses `delay()` everywhere, so the board does nothing for about 6 seconds at a time. Timing with `millis()` would let it react straight away.
+
+- **Clean up the clock logic.** The display code adds a second to the time by hand and mixes 12- and 24-hour formats, so the LCD can show times like `22:0:21 PM`.
+
+- **Use a proper control loop.** The heater and fan share a single 25 °C threshold, so they can flip on and off constantly. Adding a gap between the "on" and "off" temperatures (hysteresis) fixes that.
+
+## What I learned
+- Reading sensors and driving actuators from a microcontroller, and why high-current loads need relays.
+
+- Simulating a circuit before building it saves parts and time.
+
+- Good soldering matters. A joint without proper contact weakens or drops the signal, and the problem can look like a code bug.
+
+- Hardware fails in ways code alone can't explain. That's why I still like seeing how software and physical systems fit together, which matters in IoT and OT security.

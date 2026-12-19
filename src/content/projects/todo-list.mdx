@@ -1,0 +1,35 @@
+---
+title: "To-do list web app (Node.js / Express)"
+date: 2024-09-03
+summary: "A small side project to learn back-end JavaScript: a to-do list with separate personal and university lists, built with Node.js, Express and EJS."
+status: done
+difficulty: beginner
+tags: [javascript, nodejs, express, ejs, web]
+repo: https://github.com/Jawlt/ToDoList
+---
+
+## What it is
+A simple to-do list website with two lists: one for personal tasks (headed with today's date) and one for university. I built it to learn how a server-rendered web app works.
+
+## How it works
+- An **Express** server handles a page and a form for each list (`/` and `/university`).
+
+- Submitting a task sends a POST request. The server saves the task to a `tasks.json` file and redirects back to the page.
+
+- **EJS** templates render the lists, with a shared header and footer.
+
+- The server empties the task file when it shuts down, so every run starts fresh.
+
+## What I learned
+- How a request moves through a server: routes, form data and redirects.
+
+- Rendering pages on the server with templates and shared partials.
+
+- Reading and writing a file as simple storage.
+
+- Template output is escaped (`<%= %>`), so a task containing HTML shows as text and doesn't run in the page.
+
+## What I'd add
+- Ticking or deleting a task so the change is saved.
+
+- A small database in place of the JSON file.

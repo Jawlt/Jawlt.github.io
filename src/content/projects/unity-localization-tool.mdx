@@ -1,0 +1,31 @@
+---
+title: "Unity localization tool (C#)"
+date: 2024-11-28
+summary: "A Unity editor tool for translating game text: one master list of text keys, synced to every language, with an in-game dropdown that switches language live."
+status: done
+difficulty: beginner
+tags: [csharp, unity, game-dev, tools]
+repo: https://github.com/Jawlt/LocalizationTool
+---
+
+## What it is
+A small tool for Unity (2022.3) that makes it easy to translate a game's text. Every piece of text gets a key, such as `menu_start`, and each language stores its own translation of that key. The sample scene includes English, French and Spanish.
+
+## How it works
+- **Languages as assets:** each language is a `ScriptableObject` holding a list of key/value pairs, created from Unity's *Create* menu.
+
+- **Editor window (Tools → Localization Tool):** pick a master language, then click *Sync Keys to All Languages*, which adds any missing keys to every other language. You can edit any language's entries in the same window.
+
+- **In-game switching:** a `LocalizationManager` singleton loads the chosen language into a dictionary for fast lookups. A dropdown lets the player switch language, and every `LocalizedTextTMP` text component updates straight away.
+
+## What I learned
+- Extending the Unity Editor with custom windows and inspectors.
+
+- Using ScriptableObjects to keep data separate from code.
+
+- The singleton pattern, and using a dictionary for fast lookups at runtime.
+
+## What I'd add
+- Importing and exporting CSV files, so translators can work in a spreadsheet.
+
+- Saving the player's language choice between sessions.

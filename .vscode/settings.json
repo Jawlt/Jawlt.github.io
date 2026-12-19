@@ -1,0 +1,11 @@
+{
+  "files.associations": {
+    "*.mdx": "markdown"
+  },
+  "markdown.copyFiles.destination": {
+    "**/*.{md,mdx}": "images/${documentBaseName}/${documentBaseName}.png"
+  },
+  "markdown.copyFiles.overwriteBehavior": "nameIncrementally",
+  "markdown.updateLinksOnFileMove.enabled": "always",
+  "markdown.validate.enabled": true
+}

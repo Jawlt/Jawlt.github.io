@@ -1,0 +1,76 @@
+---
+title: "Minesweeper (C++ / Qt)"
+date: 2024-04-10
+summary: "My first C++ project: a full expert-board Minesweeper (16x30, 99 mines) with a Qt GUI, safe first click, flood-fill reveal and right-click flagging. Revisited with a code-hygiene lens."
+status: done
+difficulty: beginner
+tags: [cpp, qt, oop, gui]
+repo: https://github.com/Jawlt/Minesweeper
+---
+import Terminal from '../../components/Terminal.astro';
+
+## Goal
+A solo assignment for CS 3307 (Object-Oriented Analysis and Design) at Western University: rebuilt Minesweeper as a desktop app. It was my first time writing C++ and using Qt framework. My professor gave us the rules of the game, and I used them in pre-planning to decide which functions and constraints the game needed before writing any code.
+
+![A winning game](images/minesweeper-qt/minesweeper-qt.png)
+
+## Design
+- **Expert board:** 16 rows x 30 columns with 99 mines, set as constants.
+
+- **Game state and UI kept apart:** a `Tiles` class holds each cell's state (mine, revealed, flagged, adjacent-mine count), and `MainWindow` draws the grid and handles input.
+
+- **Safe first click:** mines are placed only after the first click, never on that tile, so you can't lose on move one.
+
+- **Right-click flags:** `QPushButton` doesn't report right-clicks, so I subclassed it as `MyPushButton` and emit a custom `customRightClickSignal` from `mousePressEvent`.
+
+- **Bundled icons:** number, flag and mine images are compiled into the binary with Qt's resource system (`resources.qrc`).
+
+- **End of game:** a loss shows every mine exploded; a win reveals the mines and offers *Play Again* or *Exit*.
+
+![A lost game: every mine revealed with the exploded-mine icon](images/minesweeper-qt/minesweeper-qt-1.png)
+
+## The hard part: flood fill
+Clicking an empty tile (zero adjacent mines) has to open the whole connected empty area, plus the numbered border around it. This took me the longest to get right. The final version is recursive: reveal each of the 8 neighbours, and recurse into any neighbour that is also empty. Here's a trimmed version of it:
+
+```cpp
+void MainWindow::revealAdjacentTiles(int row, int col) {
+  for (int i = -1; i <= 1; i++) {
+    for (int j = -1; j <= 1; j++) {
+      int r = row + i, c = col + j;
+      if (r < 0 || r >= ROWS || c < 0 || c >= COLS) continue;   // stay on the board
+      if (!tilesGrid[r][c]->isRevealed()) {
+        tilesGrid[r][c]->setRevealed(true);                     // mark before recursing,
+        updateTile(r, c);                                       // so no tile is visited twice
+        if (tilesGrid[r][c]->getAdjacentMines() == 0)
+          revealAdjacentTiles(r, c);
+      }
+    }
+  }
+}
+```
+
+The key detail is marking a tile as revealed *before* recursing into it. Without that, two empty neighbours keep calling each other forever.
+
+## What I'd change now
+Looking back at it with a security mindset:
+
+- **Vectors instead of fixed arrays:** The board is `#define` constants and fixed 2D arrays of raw pointers. `std::vector` would make a board-size option easy, and does bounds handling and cleanup for you.
+
+- **Memory management:** `resetGame()` creates new `Tiles` without deleting the old ones, so every restart leaks memory. It's harmless in a small game, but unmanaged raw pointers are the same root cause behind use-after-free and double-free bugs in real software. Today I'd use `std::unique_ptr` or plain value objects.
+
+- **Repo hygiene:** I committed build output (`.o` files, the binary, the generated `Makefile`). The `.pro` file also holds an absolute path from my machine, which shows my local username and stops the project building anywhere else. Small leaks like this are what you check for before anything goes public.
+
+## What I learned
+- Writing classes and headers in C++, and separating game logic from the UI.
+
+- Qt's signals and slots, and extending a built-in widget by subclassing it.
+
+- Recursion with a clear stopping case.
+
+- Planning functions from the rules first makes the code much easier to write.
+
+## Build it
+Built with Qt 5.15 on Ubuntu. Change the `RESOURCES` line in `minesweeper.pro` to `RESOURCES += resources.qrc` first.
+
+<Terminal title="jwalant@lab: ~/Minesweeper" cmd="sudo apt install qtbase5-dev qt5-qmake build-essential" />
+<Terminal title="jwalant@lab: ~/Minesweeper" cmd="qmake minesweeper.pro && make && ./Minesweeper" />

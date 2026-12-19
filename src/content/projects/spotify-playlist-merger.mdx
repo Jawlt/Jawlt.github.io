@@ -1,0 +1,64 @@
+---
+title: "Spotify playlist merger (C++ / Qt)"
+date: 2024-04-10
+summary: "Group project: a desktop app for house parties. Guests submit Spotify playlists through a QR-code form, and the app merges every track into one shared playlist with playback controls. Built on the Spotify Web API with OAuth."
+status: done
+difficulty: beginner
+tags: [cpp, qt, spotify-api, oauth, rest-api, json]
+repo: https://github.com/Jawlt/Spotify-Controller
+---
+
+## Goal
+After the Minesweeper assignment, our CS 3307 (Object-Oriented Analysis and Design) group at Western had to build a simple working app. We picked house parties: instead of one person adding everyone's songs by hand, guests send in their playlists and the app merges them into one mix.
+
+I worked mainly on the **Spotify API layer** and the **GUI**, and helped wherever else work was needed.
+
+## How it works
+1. **Guests submit:** A QR code opens a Google Form where each guest enters their name and a Spotify playlist link.
+
+2. **The app reads the responses:** The form exports to CSV, and a `CsvData` class loads the names and playlist URLs.
+
+3. **The host signs in:** The app uses Spotify's OAuth authorization-code flow, asking only for the permissions it needs: create playlists, read and control playback.
+
+4. **Merge:** For every submitted link, the app pulls the playlist ID out of the URL, fetches the playlist from the Web API, collects each track ID, and adds the tracks to a new playlist on the host's account.
+
+5. **Play:** The merged list shows each song with its album cover. Click play/pause and the volume slider. A share button gives a public link to the new playlist.
+
+6. **Now playing** refreshes with the current track, artists and cover art.
+
+## Tech
+- **C++** with **Qt 5** (Widgets for the UI, Network for downloading album art)
+- **libcurl** for the Spotify Web API calls, **nlohmann/json** to parse the responses
+- **Doxygen** for the class documentation
+
+## The hard part: learning the API
+This was my first time working with a REST API or JSON. At the start, most of our calls came back with the wrong information, and tracking down why was the most fun part of the project. It taught me to read the raw response before writing code against it. A Spotify playlist response nests tracks inside `tracks.items[].track`, and some entries can have a null `id`, so every field has to be checked before you use it:
+
+```cpp
+if (playlist.contains("tracks") && playlist["tracks"].contains("items")) {
+  for (const auto& item : playlist["tracks"]["items"]) {
+    if (item.contains("track") && item["track"].contains("id")
+        && !item["track"]["id"].is_null()) {
+      trackIDs.push_back(item["track"]["id"]);
+    }
+  }
+}
+```
+
+## What I'd change now
+Looking back at the code with a security mindset:
+
+- **Secrets in source code:** Setup meant pasting your Spotify client ID and secret straight into `.cpp` files. The source we pushed had them blanked out, but compiled object files were committed too, and those still held a real secret.
+
+- **OAuth handling:** The user copies the authorization code from the browser's address bar into a pop-up by hand. The flow doesn't send or check a `state` value (which protects against request forgery), and tokens aren't refreshed when they expire. A small local redirect listener with Proof Key for Code Exchange (PKCE) would fix all three.
+
+- **Party rules:** The idea was that each guest adds a set number of songs, but the app merges every track from every playlist. A per-guest limit and duplicate removal would finish the idea.
+
+## What I learned
+- How a REST API works end to end: authentication, bearer tokens, endpoints and JSON responses.
+
+- The OAuth 2.0 authorization-code flow and scopes, which I now look at from the attacker's side as well.
+
+- Splitting a larger app into classes (`SpotifyAPI`, `CsvData`, `MainWindow`).
+
+- Debugging by following code steps, rather than results.

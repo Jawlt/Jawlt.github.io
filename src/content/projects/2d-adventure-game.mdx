@@ -1,0 +1,47 @@
+---
+title: "2D adventure game with a boss fight (Unity)"
+date: 2024-11-28
+summary: "A four-stage 2D action-adventure built in Unity for my game development course at Western: robot-fixing levels, a teleporter puzzle, a boss with three attack patterns, and an online leaderboard."
+status: done
+difficulty: intermediate
+tags: [csharp, unity, game-dev]
+repo: https://github.com/Jawlt/2DAdventureGame
+---
+
+## What it is
+A project for my game development course at Western. Our first assignment ("App 1") was Unity's [*2D Adventure Game: Robot Repair*](https://learn.unity.com/course/2D-adventure-robot-repair) course. For this project I reused its assets and extended it into a full game with new mechanics, levels and a final boss.
+
+## The game
+- **Stages 1 and 2:** shoot broken robots to "fix" them, collect two golden keys, and unlock the way forward. Robot attacks can stun you.
+![First Stage](images/2d-adventure-game/2d-adventure-game-1.png)
+
+- **Teleporter stage:** a puzzle of teleporters, buttons and gates.
+![Teleporter Stage](images/2d-adventure-game/2d-adventure-game.png)
+
+- **Boss fight:** you have 30 HP and every hit costs 5. The boss has three attacks: homing blue missiles, homing air waves, and an 8-missile radial burst. Power-ups (rapid fire, multi-shot) are optional pickup if you want a easier run.
+![Boss Fight](images/2d-adventure-game/2d-adventure-game-2.png)
+
+- **Leaderboard:** your finish time goes on an online leaderboard. Lowest time wins, with one entry per name.
+
+## What I built
+Everything beyond the tutorial, across 26 C# scripts:
+- **Dash with invincibility frames**, like the dodge in Souls-like games.
+
+- Heal, stun, boxes you can pull, gates and buttons, and teleporters.
+
+- Boss movement, three attack patterns and a boss health bar.
+
+- Golden keys and doors that control progress between stages.
+
+- A random speed boost on health pickups (5 seconds, doesn't stack).
+
+- The pause menu, main menu and leaderboard screens.
+
+Free Unity Asset Store packs supplied the extra art, effects and health bar, and each one is credited in the repo's README.
+
+## What I learned
+- Structuring a bigger Unity project into stages, with scripts that each handle one job.
+
+- Designing enemy attack patterns, and balancing difficulty with HP, i-frames and power-ups.
+
+- Calling an online service from a game (the leaderboard API) although that leaderboard service is now deprecated.

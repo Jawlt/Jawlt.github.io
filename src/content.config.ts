@@ -26,7 +26,7 @@ const projects = defineCollection({
   schema: z.object({
     ...base,
     summary: z.string(),
-    status: z.enum(['todo', 'in-progress', 'solved']),
+    status: z.enum(['done', 'in-progress', 'planned']),
     difficulty: z.enum(['beginner', 'intermediate', 'advanced']),
     repo: z.string().optional(),
   }),
