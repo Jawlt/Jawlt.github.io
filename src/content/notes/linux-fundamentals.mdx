@@ -1,0 +1,365 @@
+---
+title: "Linux Fundamentals"
+category: study
+tags: [linux]
+date: 2026-12-21
+summary: "Basic concepts for working with the Linux operating system and shell."
+---
+import Terminal from '../../components/Terminal.astro';
+
+These are my condensed study notes from the [Linux Fundamentals Tier 0](https://academy.hackthebox.com/course/preview/linux-fundamentals) module by HTB Academy. I've kept only the parts I find useful for a quick review. All credit for the original material goes to Hack The Box.
+
+## Intro
+Linux is a free, open-source operating system (OS) known for being stable and flexible. It runs on personal computers, servers, and mobile devices.
+- An OS is the software that manages a computer's hardware and lets applications use it.
+- Other examples are Windows, macOS, and iOS or Android.
+
+### Components
+- `Bootloader` - Starts the OS when the computer turns on, e.g., GRUB.
+- `OS Kernel` - The core of the OS. Manages the hardware and its resources.
+- `Daemons` - Background services that usually start at boot, e.g., `sshd`.
+- `OS Shell` - The command-line interface between the user and the OS, e.g., Bash, Zsh, Ksh, Tcsh, and Fish.
+- `Graphics Server` - Lets graphical programs draw to the screen, locally or remotely, e.g., X server.
+- `Desktop Environment` - The graphical interface (GUI), including the desktop, panels, and settings, e.g., GNOME, KDE, MATE, Unity, and Cinnamon.
+- `Utilities` - Programs that perform specific tasks for the user or other programs.
+
+### Linux Architecture
+- `Hardware` - The physical parts, such as the CPU, RAM, and hard drive.
+- `Kernel` - The core of Linux. It controls the hardware and shares it between processes so they don't conflict.
+- `Shell` - The command-line interface (CLI) where you type commands for the system to run.
+- `System Utilities` - The programs that let you use the OS, such as `ls`, `cp`, and `ps`.
+
+### File Structure
+| <span style={{ whiteSpace: 'nowrap' }}>Directory</span> | Description |
+| --- | --- |
+| `/` | The top of the filesystem. Everything else sits under it. |
+| `/bin` | Essential commands. |
+| `/boot` | The bootloader, kernel, and other files needed to boot. |
+| `/dev` | Device files, used to access hardware. |
+| `/etc` | System and application config files. |
+| `/home` | Home directories, one per user. |
+| `/lib` | Shared libraries needed by the system and its essential commands. |
+| `/media` | Where removable media, like USB drives, is mounted. |
+| `/mnt` | Temporary mount point for filesystems. |
+| `/opt` | Optional and third-party software. |
+| `/root` | The root user's home directory. |
+| `/sbin` | System administration commands. |
+| `/tmp` | Temporary files. Often cleared on boot. |
+| `/usr` | Installed programs, libraries, and man pages. |
+| `/var` | Data that changes often, e.g., logs, mail, web files, and cron files. ||
+
+### System Information
+Remember to use `-h`,`--help`, or `man` commands to access help when needed.
+| <span style={{ whiteSpace: 'nowrap' }}>Command</span> | Description |
+| --- | --- |
+| `whoami` | Shows your username. |
+| `id` | Shows your user and group IDs. |
+| `hostname` | Shows or sets the system's name. |
+| `uname` | Shows OS and hardware info. |
+| `pwd` | Shows the current directory. |
+| `ifconfig` | Shows or sets network interface settings. Older tool. |
+| `ip` | Shows or changes network interfaces, routes, and tunnels. |
+| `netstat` | Shows network connections. Older tool. |
+| `ss` | Shows sockets. Newer version of `netstat`. |
+| `ps` | Shows running processes. |
+| `who` | Shows who is logged in. |
+| `env` | Shows environment variables. Can also run a command with custom ones. |
+| `lsblk` | Lists block devices, like disks. |
+| `lsusb` | Lists USB devices. |
+| `lsof` | Lists open files. |
+| `lspci` | Lists PCI devices. |
+
+## Workflow
+### Navigation Commands
+- `pwd` - working directory path.
+- `ls` - list contents.
+- `cd` - change directory.
+
+### Files and Directories Commands
+- `touch <name>` - create file.
+- `mkdir <name>` - make directory.
+- `tree <directory>` - whole structure.
+- `mv <source> <destination>` - move or rename a file or directory.
+- `cp <source> <destination>` - copy a file. Add `-r` for directories.
+
+### Editing Files Commands
+- `nano <file>` - simple text editor.
+- `cat <file>` - print a file's contents.
+- `vim <file>` - advanced text editor. Run `vimtutor` for a tutorial (20-30 mins).
+
+### Finding Files and Directories
+- `which <program>` - shows the path of the program that would run.
+- `find <location> <options>` - searches for files and directories, with optional filters.
+- `locate <file>` - searches a local database, so it's faster than `find`. Update the database with `sudo updatedb`.
+
+### File Descriptors and Redirections
+A file descriptor is a number the kernel uses to keep track of an open file or other input/output (I/O) stream.
+    - In windows this is known as a file handle.
+
+First 3 file descriptors in Linux by default:
+ 1. Data Stream for Input.
+    - `STDIN - 0`
+ 2. Data Stream for Output.
+    - `STDOUT - 1`
+ 3. Data Stream for Output that relates to an error occurring.
+    - `STDERR - 2`
+
+#### Redirect STDIN using `<`:
+- cat < stdout.txt
+
+#### Redirect STDOUT using `>` and STDERR using `2>`
+- `find /etc/ -name test 2>/dev/null` - discards errors by sending them to the null device.
+- `find /etc/ -name test 2> stderr.txt 1> stdout.txt` - saves errors and output to separate files.
+
+#### Redirect STDOUT using `>>` - appending to file:
+- `find /etc/ -name passwd >> stdout.txt 2>/dev/null`
+
+#### Feed text into STDIN using `<<` 
+- `cat << EOF > stream.txt` - type lines until `EOF`, and `>` saves them to the file.
+
+#### Redirect STDOUT using Pipes `|`:
+- `find /etc/ -name "*.conf" 2>/dev/null | grep systemd | wc -l`
+
+### Filter Contents
+- **more**: `cat /etc/passwd | more`
+- **less**: `less /etc/passwd` - unlike `more`, the output doesn't stay in the terminal after you quit.
+- **head**: `head /etc/passwd`
+- **tail**: `tail /etc/passwd`
+- **sort**: `cat /etc/passwd | sort`
+- **grep**: `cat /etc/passwd | grep "/bin/bash"`
+- **cut**: `cat /etc/passwd | grep -v "false\|nologin" | cut -d":" -f1`
+- **tr**: `cat /etc/passwd | grep -v "false\|nologin" | tr ":" " "`
+- **column**: `cat /etc/passwd | grep -v "false\|nologin" | tr ":" " " | column -t`
+- **awk**: `cat /etc/passwd | grep -v "false\|nologin" | tr ":" " " | awk '{print $1, $NF}'`
+- **sed**: `cat /etc/passwd | grep -v "false\|nologin" | tr ":" " " | awk '{print $1, $NF}' | sed 's/bin/HTB/g'`
+- **wc**: `cat /etc/passwd | grep -v "false\|nologin" | tr ":" " " | awk '{print $1, $NF}' | wc -l`
+
+### Regular Expressions
+| <span style={{ whiteSpace: 'nowrap' }}>Operator</span> | Description |
+| --- | --- |
+| `(a)` | Groups part of a pattern. |
+| `[a-z]` | Matches any one character in the set or range. |
+| `{1,10}` | Repeats the previous item 1 to 10 times. |
+| `\|` | OR: matches either pattern. |
+| `.*` | Matches anything in between, so `a.*b` finds `a` followed later by `b`. |
+| `^` | Start of a line. |
+| `$` | End of a line. |
+| `\b` | Edge of a word. |
+
+| grep flag | Description |
+| --- | --- |
+| `-v` | Show lines that don't match. |
+| `-w` | Match whole words only. |
+| `-E` | Use extended regex (ERE). |
+
+Examples:
+- Lines without a `#`.
+    - `cat /etc/ssh/sshd_config | grep -v "#"`
+ 
+- Lines with a word starting with `Permit`.
+    - `cat /etc/ssh/sshd_config | grep -E "\bPermit"`
+ 
+- Lines with a word ending in `Authentication`.
+    - `cat /etc/ssh/sshd_config | grep -E "Authentication\b"`
+ 
+- Lines containing `Key`.
+    - `cat /etc/ssh/sshd_config | grep -E "Key"`
+ 
+- Lines that start with `Password` and contain `yes`.
+    - `cat /etc/ssh/sshd_config | grep -E "^Password.*yes"`
+ 
+- Lines that end with `yes`.
+    - `cat /etc/ssh/sshd_config | grep -E "yes$"`
+
+### Permissions Management
+Permissions can be set for the `owner`, `group`, and `others`.
+- (`r`) - Read
+- (`w`) - Write
+- (`x`) - Execute
+ 
+On a directory, they work a little differently:
+- `r` lets you list the names of the files inside.
+- `w` lets you create, delete, and rename files inside. It also needs `x`.
+- `x` lets you enter the directory and reach what's inside. It doesn't let you run the files, since each file needs its own `x` permission.
+
+#### Change Permissions
+Let's say file notes.txt has `-rwxr-x--x` permissions.
+
+`chmod` changes permissions. Pick who it applies to (`u` - owner, `g` - group, `o` - others, `a` - all users), then use `+` or `-` to add or remove a permission.
+
+For example, `chmod a+r notes.txt && ls -l notes.txt` adds read for all users, so the permissions become `-rwxr-xr-x`.
+
+Another way would be to use octal values: `chmod 754 notes.txt && ls -l notes.txt` sets them to `-rwxr-xr--`:
+
+| | Owner | Group | Others |
+| --- | :---: | :---: | :---: |
+| Binary Notation | `4 2 1` | `4 2 1` | `4 2 1` |
+| Binary Representation | `1 1 1` | `1 0 1` | `1 0 0` |
+| Octal Value | `7` | `5` | `4` |
+| Permission Representation | `r w x` | `r - x` | `r - -` |
+
+#### Changing Owner
+`chown` changes the owner and/or group of a file or directory.
+- `chown <user>:<group> <file/directory>`
+
+For example:
+<Terminal title="jwalant@lab: " cmd="chown root:root notes.text && ls -l shell
+
+                                    -rwxr-xr--   1 root root 0 Jan  4 12:32 shell" />
+
+
+#### SUID & SGID
+SUID and SGID are special permissions that let you run a program as its owner (SUID) or its group (SGID), instead of as yourself. For example, `passwd` uses SUID so regular users can change their own password.
+- An `s` in place of the usual `x` shows that the bit is set.
+
+#### Sticky Bit
+The sticky bit protects files in shared directories, such as `/tmp`. When it's set on a directory, only a file's owner, the directory's owner, or root can delete or rename that file.
+
+<Terminal title="jwalant@lab: " cmd="ls -l
+
+drw-rw-r-t 3 jawlt jawlt 4096 Dec 24 12:48 labs
+drw-rw-r-T 3 jawlt jawlt 4096 Dec 24 12:48 writeups" />
+
+Both directories have the sticky bit set. The case of the letter shows whether others also have execute (`x`) permission:
+- Lowercase (`t`) - others have `x`, so they can enter the directory.
+- Uppercase (`T`) - others don't have `x`, so they can't enter the directory or open anything inside.
+
+## System Management
+### User Management
+| Command | Description |
+| --- | --- |
+| `sudo` | Execute commands as another user, root by default. |
+| `su` | Switches to another user, root by default, and opens a shell. |
+| `useradd` | Creates a new user or update default new user information. |
+| `userdel` | Deletes a user account and related files. Can additionally delete home directory by adding -r.|
+| `usermod` | Modifies a user's settings, such as their groups or shell. |
+| <code style="white-space:nowrap">addgroup</code>  | Adds a group to the system. |
+| `delgroup` | Removes a group from the system. |
+| `passwd` | Changes user password. |
+
+### Service and Process Management
+Services, a.k.a. daemons, are programs that run in the background without direct user interaction. There are two types:
+- **System Services** - start with the system and keep the OS running.
+- **User-Installed Services** - added by the user, such as web servers and databases.
+
+Daemon names often end in `d`, e.g., `sshd` or `systemd`.
+
+#### Systemctl
+- `systemctl start <service>` - Start service after installation.
+- `systemctl status <service>` - Check service status.
+- `systemctl enable <service>` - start a service automatically at boot.
+- `systemctl list-units --type=service` - List all services.
+    - `ps -aux | grep service` - Similarly
+
+It's also possible the service does not startup due to an error, and to view those logs: `journalctl -u ssh.service --no-pager`.
+
+#### Kill a Process
+4 States a process can be in:
+ 1. Running.
+ 2. Waiting (waiting for an event or system resource).
+ 3. Stopped.
+ 4. Zombie (stopped but still has an entry in the process table).
+
+| Command | Description |
+| --- | --- |
+| `kill` | Sends a signal to a process by its PID. |
+| `pkill` | Sends a signal to every process whose name matches a pattern. |
+| `pgrep` | Lists the PIDs of processes whose name matches a pattern, without sending a signal. |
+| `killall` | Sends a signal to every process with an exact name. |
+
+![alt text](images/linux-fundamentals/linux-fundamentals.png)
+
+Most Commonly used signals:
+| <span style={{ whiteSpace: 'nowrap' }}>Signal</span>  | Description |
+| --- | --- |
+| `1` | `SIGHUP` - The controlling terminal was closed. |
+| `2` | `SIGINT` - Interrupts the process. Sent by `[Ctrl] + C`. |
+| `3` | `SIGQUIT` - Quits the process. Sent by `[Ctrl] + \`. |
+| `9` | `SIGKILL` - Kills the process immediately, with no clean-up. |
+| `15` | `SIGTERM` - Asks the process to exit cleanly. The default for `kill`. |
+| `19` | `SIGSTOP` - Pauses the process. It can't be caught or ignored. |
+| `20` | `SIGTSTP` - Pauses the process, but can be caught. Sent by `[Ctrl] + Z`. |
+
+#### Background/Foreground a Process
+- A background process runs while allowing the user to keep using the terminal.
+- A foreground process holds the terminal until it's finished.
+
+| Command | Description |
+| --- | --- |
+| `command &` | Starts a command in the background. |
+| `[Ctrl] + Z` | Suspends the foreground process by sending it `SIGTSTP` signal. |
+| `jobs` | Lists the current shell's background and suspended jobs. |
+| `bg %1` | Resumes job 1 in the background. |
+| `fg %1` | Brings job 1 to the foreground. |
+| `kill %1` | Sends `SIGTERM` to job 1. |
+
+#### Execute Multiple Commands
+There are 3 different ways to run multiple commands. They are separated by:
+- Semicolon (`;`) 
+    - `echo '1'; echo '2'; echo '3'`
+    - `echo '1'; ls MISSING_FILE; echo '3'`
+- Double ampersand characters (`&&`)
+    - `echo '1' && ls MISSING_FILE && echo '3'`
+- Pipes (`|`)
+    - `cat notes.txt | grep "multiple"`
+
+### Working with Web Services
+- **Web servers for Linux**: Nginx and Apache
+- **CURL**: `curl <url>`
+- **Wget**: `wget <url>`
+- **Python3 Web Server**: `python3 -m http.server`
+
+### Containerization
+Containers run applications in isolated environments that share the host's kernel. An app is packaged with what it needs, so it behaves the same way on different machines.
+- **Docker** - packages and runs individual applications.
+- **Docker Compose** - runs several Docker containers together from one config file.
+- **Linux Containers (LXC)** - runs full Linux systems as containers on one host.
+
+**Docker Build**: `docker build -t <image name> .`\
+**Docker Run**: `docker run -p <host port>:<docker port> -d <image name>`\
+
+#### Managing Docker Containers
+| Command | Description |
+| --- | --- |
+| `docker ps` | Shows running containers. Add `-a` to include stopped ones. |
+| `docker stop` | Stops a container. |
+| `docker start` | Starts a stopped container. |
+| `docker restart` | Restarts a container. |
+| `docker rm` | Deletes a stopped container. |
+| `docker rmi` | Deletes an image. |
+| `docker logs` | Shows a container's output. |
+
+#### Managing LXC Containers
+| Command | Description |
+| --- | --- |
+| `lxc-ls` | Lists containers. Add `-f` for more details. |
+| `lxc-info -n <container>` | Shows a container's state, PID, IP, and resource use. |
+| `lxc-stop -n <container>` | Stops a container. |
+| `lxc-start -n <container>` | Starts a container. |
+| `lxc-stop -r -n <container>` | Reboots a container. |
+| `lxc-cgroup -n <container> <key> [value]` | Shows or changes a running container's resource limits. |
+| `lxc-attach -n <container>` | Opens a shell or runs a command in a container. |
+| `lxc-attach -n <container> -f /path/to/config` | Same, but with a different config file. |
+| `lxc-console -n <container>` | Opens the container's login console. |
+
+## Tips & Tricks
+| Shortcut | Description |
+| --- | --- |
+| `[TAB]` | Auto-complete commands, options, and paths. |
+| `[CTRL] + A` | Move the cursor to the beginning of the line. |
+| `[CTRL] + E` | Move the cursor to the end of the line. |
+| `[CTRL] + [←]` / `[→]` | Jump to the previous/next word. |
+| `[ALT] + B` / `F` | Jump backward/forward one word. |
+| `[CTRL] + U` | Erase from the cursor to the beginning of the line. |
+| `[CTRL] + K` | Erase from the cursor to the end of the line. |
+| `[CTRL] + W` | Erase the word before the cursor. |
+| `[CTRL] + Y` | Paste the erased text. |
+| `[CTRL] + C` | End the current process (`SIGINT`). |
+| `[CTRL] + D` | Close `STDIN` (End-of-File). |
+| `[CTRL] + L` | Clear the terminal, same as `clear`. |
+| `[CTRL] + Z` | Suspend the current process (`SIGTSTP`). |
+| `[CTRL] + R` | Search the command history. |
+| `[↑]` / `[↓]` | Go to the previous/next command in the history. |
+| `[ALT] + [TAB]` | Switch between open applications. |
+| `[CTRL] + [+]` | Zoom in. |
+| `[CTRL] + [-]` | Zoom out. |

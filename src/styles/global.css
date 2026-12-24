@@ -56,8 +56,9 @@ h2::before {
 
 code {
     background: var(--panel);
-    padding: .1em .35em;
+    padding: .2em .3em;
     border-radius: 4px;
+    color: var(--green);
 }
 
 pre code {
@@ -262,4 +263,8 @@ main {
 .pagefind-ui .pagefind-ui__search-clear:focus-visible {
     outline: 2px solid var(--green);
     outline-offset: -4px;
+}
+
+table th, table td {
+  padding: 0.4em 1em;
 }
