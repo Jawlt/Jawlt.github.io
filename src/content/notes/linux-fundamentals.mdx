@@ -46,7 +46,7 @@ Linux is a free, open-source operating system (OS) known for being stable and fl
 | `/sbin` | System administration commands. |
 | `/tmp` | Temporary files. Often cleared on boot. |
 | `/usr` | Installed programs, libraries, and man pages. |
-| `/var` | Data that changes often, e.g., logs, mail, web files, and cron files. ||
+| `/var` | Data that changes often, e.g., logs, mail, web files, and cron files. |
 
 ### System Information
 Remember to use `-h`,`--help`, or `man` commands to access help when needed.
@@ -230,9 +230,9 @@ Both directories have the sticky bit set. The case of the letter shows whether o
 | --- | --- |
 | `sudo` | Execute commands as another user, root by default. |
 | `su` | Switches to another user, root by default, and opens a shell. |
-| `useradd` | Creates a new user or update default new user information. |
-| `userdel` | Deletes a user account and related files. Can additionally delete home directory by adding -r.|
-| `usermod` | Modifies a user's settings, such as their groups or shell. |
+| `useradd` | Create a new user. |
+| `userdel` | Delete a user account. Add `-r` to also delete their home directory. |
+| `usermod` | Modifiy a user's settings, such as their groups or shell. |
 | <code style="white-space:nowrap">addgroup</code>  | Adds a group to the system. |
 | `delgroup` | Removes a group from the system. |
 | `passwd` | Changes user password. |
@@ -316,7 +316,7 @@ Containers run applications in isolated environments that share the host's kerne
 - **Linux Containers (LXC)** - runs full Linux systems as containers on one host.
 
 **Docker Build**: `docker build -t <image name> .`\
-**Docker Run**: `docker run -p <host port>:<docker port> -d <image name>`\
+**Docker Run**: `docker run -p <host port>:<docker port> -d <image name>`
 
 #### Managing Docker Containers
 | Command | Description |
